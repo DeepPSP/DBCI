@@ -162,8 +162,8 @@ def _compute_confidence_interval(
         g = 4 * ratio - 2
         h = 2 * (n_total + zeta**2)
         return ConfidenceInterval(
-            (e - (zeta * np.sqrt(f + g) + 1)) / h,
-            (e + (zeta * np.sqrt(f - g) + 1)) / h,
+            (e - (zeta * np.sqrt(f + g) + 1)) / h if n_positive != 0 else 0,
+            (e + (zeta * np.sqrt(f - g) + 1)) / h if n_negative != 0 else 1,
             ratio,
             conf_level,
             confint_type.lower(),
@@ -415,7 +415,7 @@ def _compute_confidence_interval(
         else:
             lower = max(0, term1 - term2)
         if (n_total <= 50 and n_negative in [1, 2]) or (n_total >= 51 and n_negative in [1, 2, 3]):
-            upper = 0.5 * qchisq(margin, 2 * n_negative, 0) / n_total
+            upper = 1 - 0.5 * qchisq(margin, 2 * n_negative, 0) / n_total
         else:
             upper = min(1, term1 + term2)
         return ConfidenceInterval(lower, upper, ratio, conf_level, confint_type.lower(), str(sides), digits)
