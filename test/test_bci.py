@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 from pytest import approx, raises, warns
+from scipy.stats import binomtest
 
 from diff_binom_confint import compute_confidence_interval
 from diff_binom_confint._binom_confint import (
@@ -167,6 +168,27 @@ def test_confidence_interval():
         )
 
     print("test_confidence_interval passed")
+
+
+def test_modified_wilson_symmetry():
+    """Swapping positives and negatives mirrors the interval."""
+    for method in ["modified-wilson", "modified-newcombe"]:
+        for n_total in [10, 20, 50, 51, 100]:
+            for n_positive in range(n_total + 1):
+                lower, upper = compute_confidence_interval(n_positive, n_total, method=method).astuple()
+                mirror_lower, mirror_upper = compute_confidence_interval(n_total - n_positive, n_total, method=method).astuple()
+                assert lower < upper, f"{method}: {n_positive} of {n_total}"
+                assert (lower, upper) == approx((1 - mirror_upper, 1 - mirror_lower)), f"{method}: {n_positive} of {n_total}"
+
+
+def test_wilson_cc_scipy():
+    """Compare with `scipy.stats.binomtest`, ends included."""
+    for method in ["wilson-cc", "newcombe-cc"]:
+        for n_total in [1, 5, 20, 29, 100]:
+            for n_positive in range(n_total + 1):
+                lower, upper = compute_confidence_interval(n_positive, n_total, method=method).astuple()
+                expected = binomtest(n_positive, n_total).proportion_ci(method="wilsoncc")
+                assert (lower, upper) == approx((expected.low, expected.high)), f"{method}: {n_positive} of {n_total}"
 
 
 def test_list_confidence_interval_methods():

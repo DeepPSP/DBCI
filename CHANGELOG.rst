@@ -32,6 +32,9 @@ Fixed
 - Fix errors in generating LaTeX table for risk report (function ``make_risk_report``):
   - Escape special characters in LaTeX.
   - Fix the header for the generated LaTeX table.
+- Fix the upper bound of the `modified-wilson` method when `n_positive` is close to `n_total`.
+- Fix the lower bound of the `wilson-cc` method for `n_positive = 0` and its upper bound for
+  `n_positive = n_total`.
 
 Security
 ~~~~~~~~
